@@ -1,0 +1,21 @@
+services:
+  # gRPC backend (privado, TCP 50051)
+  - type: private_service
+    name: grpc-greeter
+    env: docker
+    plan: free
+    dockerfilePath: Dockerfile
+    autoDeploy: true
+
+  # Web frontend (público) que llama al backend gRPC
+  - type: web
+    name: greeter-web
+    env: docker
+    plan: free
+    dockerfilePath: Dockerfile
+    dockerCommand: sh -c "python -m uvicorn web_app:app --host 0.0.0.0 --port $PORT"
+    autoDeploy: true
+    healthCheckPath: /health
+    envVars:
+      - key: GRPC_TARGET
+        value: grpc-greeter:50051
